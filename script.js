@@ -160,17 +160,15 @@
     });
   }
 
+  
   function startAutoAds() {
     var cmp = window.Cookiebot;
-    if (cmp && !cmp.hasResponse) {
-      var iv = setInterval(function () {
-        if (window.Cookiebot.hasResponse) {
-          clearInterval(iv);
-          setTimeout(function () { autoAd('time_1s_load'); }, AUTO_DELAY_MS);
-        }
-      }, 300);
+
+    if (!cmp || !cmp.hasResponse) {
+      setTimeout(startAutoAds, 300);
       return;
     }
+
     autoAd('time_1s_load');
   }
   setTimeout(startAutoAds, AUTO_DELAY_MS);
@@ -326,4 +324,34 @@
       alert('Narzędzie do zarządzania zgodami (CMP) nie jest jeszcze podłączone. Podłączcie Cookiebot lub inny CMP i podepnijcie tu jego funkcję zmiany zgód.');
     }
   });
+
+  var previousConsent = null;
+
+function checkConsentChange() {
+  if (!window.Cookiebot || !window.Cookiebot.hasResponse) return;
+
+  var currentConsent = {
+    statistics: window.Cookiebot.consent.statistics,
+    marketing: window.Cookiebot.consent.marketing
+  };
+
+  var revoked = previousConsent && (
+    (previousConsent.statistics && !currentConsent.statistics) ||
+    (previousConsent.marketing && !currentConsent.marketing)
+  );
+
+  previousConsent = currentConsent;
+
+  if (revoked) {
+    window.location.reload();
+  }
+}
+
+window.addEventListener(
+  'CookiebotOnConsentReady',
+  checkConsentChange
+);
+
+checkConsentChange();
+
 })();
