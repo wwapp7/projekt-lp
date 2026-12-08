@@ -173,20 +173,6 @@
   }
   setTimeout(startAutoAds, AUTO_DELAY_MS);
 
-  /* ---------- 3. section_view (sam pomiar, bez reklamy) ---------- */
-  var offer = document.getElementById('oferta');
-  if ('IntersectionObserver' in window && offer) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          track('section_view', { section_id: 'oferta', visibility_threshold: 0.5 });
-          io.disconnect();
-        }
-      });
-    }, { threshold: 0.5 });
-    io.observe(offer);
-  }
-
   /* ---------- 4. cta_click ----------
    * Jeśli ktoś kliknie CTA w przerwie między reklamami 1–3, zaległe pokażą się od razu. */
   var formTitle = document.getElementById('form-title');
