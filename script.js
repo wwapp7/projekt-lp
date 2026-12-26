@@ -160,7 +160,13 @@
     });
   }
 
-  
+  /* Czy baner Cookiebot czeka na decyzję? Reklama to okno modalne: otwarta
+   * w tym momencie zasłoniłaby baner i zablokowała wybór zgód. Bez Cookiebota
+   * (np. przy blokerze skryptów) zwraca false i CTA działają jak zwykle. */
+  function consentPending() {
+    return !!window.Cookiebot && !window.Cookiebot.hasResponse;
+  }
+
   function startAutoAds() {
     var cmp = window.Cookiebot;
 
@@ -185,10 +191,13 @@
         cta_text: cta.textContent.trim()
       });
       if (state.busy) return;
-      gate(3, 'cta_click', function () {
+      function goToForm() {
         document.getElementById('formularz').scrollIntoView();
         formTitle.focus({ preventScroll: true });
-      });
+      }
+      // Przed decyzją o zgodach tylko przewijamy; reklamy 1–3 ruszą po decyzji
+      if (consentPending()) { goToForm(); return; }
+      gate(3, 'cta_click', goToForm);
     });
   });
 
@@ -201,7 +210,7 @@
   var formStarted = false;
 
   form.addEventListener('focusin', function (e) {
-    if (state.passed >= 4 || state.busy || state.open) return;
+    if (state.passed >= 4 || state.busy || state.open || consentPending()) return;
     var field = e.target;
     gate(4, 'form_focus', function () { field.focus(); });
   });
