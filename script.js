@@ -175,7 +175,9 @@
       return;
     }
 
-    autoAd('time_1s_load');
+    // 1 s zapasu: najpierw GTM dostaje cookie_consent_update, potem popup_view.
+    // Bez tego pierwsze popup_view mogło wyprzedzić zgodę i nie trafić do GA4.
+    setTimeout(function () { autoAd('time_1s_load'); }, AUTO_DELAY_MS);
   }
   setTimeout(startAutoAds, AUTO_DELAY_MS);
 
